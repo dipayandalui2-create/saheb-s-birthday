@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Nirupan Roy</title>
+  <style>
+    body {
+      background: #fce4ec;
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      flex-direction: column;
+    }
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      text-align: center;
+      position: relative;
+    }
+    h1 {
+      margin: 0;
+      color: #d81b60;
+    }
+    .cake {
+      font-size: 4rem;
+      margin: 20px 0;
+      position: relative;
+    }
+    .candles {
+      font-size: 2rem;
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    button {
+      background-color: #d81b60;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      display: none;
+      color: #4a148c;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Happy 15th Birthday Nirupan Roy! 🎉</h1>
+    <div class="cake">
+      <div class="candles" id="candles">🕯️🕯️🕯️</div>
+      🎂🍫
+    </div>
+    <button onclick="startMic()">Blow the candle 🎤</button>
+    <div id="message">Happy Birthday Narusaheb❤️😆</div>
+  </div>
+
+  <script>
+    let audioContext;
+    let microphone;
+    let analyser;
+    let dataArray;
+
+    function startMic() {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          microphone = audioContext.createMediaStreamSource(stream);
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 256;
+          const bufferLength = analyser.frequencyBinCount;
+          dataArray = new Uint8Array(bufferLength);
+
+          microphone.connect(analyser);
+          detectBlow();
+        })
+        .catch(err => {
+          alert('Microphone access denied. Please allow mic access.');
+        });
+    }
+
+    function detectBlow() {
+      analyser.getByteFrequencyData(dataArray);
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        sum += dataArray[i];
+      }
+      let average = sum / dataArray.length;
+
+      if (average > 60) { // adjust sensitivity here
+        document.getElementById('candles').style.display = 'none';
+        document.getElementById('message').style.display = 'block';
+        return;
+      }
+      requestAnimationFrame(detectBlow);
+    }
+  </script>
+</body>
+</html>
